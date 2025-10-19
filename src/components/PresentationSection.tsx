@@ -5,7 +5,12 @@ import { toast } from "sonner";
 
 export const PresentationSection = () => {
   const handleDownload = () => {
-    // In a real app, this would trigger an actual file download
+    const link = document.createElement('a');
+    link.href = '/text_mining_presentation.pptx';
+    link.download = 'Text_Mining_Presentation_Prakhar_Srivastava.pptx';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
     toast.success("Presentation download started!");
   };
 
@@ -18,23 +23,23 @@ export const PresentationSection = () => {
               <Presentation className="h-8 w-8 text-primary-foreground" />
             </div>
           </div>
-          <CardTitle className="text-2xl">Presentation</CardTitle>
+          <CardTitle className="text-2xl">Text Mining in Social Networks</CardTitle>
           <CardDescription className="text-base">
-            This section presents an overview of Text Mining concepts, techniques, and applications.
+            Comprehensive presentation covering text mining concepts, techniques, and real-world applications in social media analysis.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="prose prose-sm max-w-none text-muted-foreground">
             <p>
-              Text Mining is the process of extracting meaningful information from unstructured text data.
-              This presentation covers:
+              This presentation explores text mining techniques applied to social networks, analyzing billions of posts to extract valuable insights.
             </p>
             <ul className="list-disc list-inside space-y-2 mt-4">
-              <li>Core concepts and methodologies in text mining</li>
-              <li>Natural Language Processing (NLP) techniques</li>
-              <li>Sentiment analysis and opinion mining</li>
-              <li>Text classification and clustering</li>
-              <li>Real-world applications and case studies</li>
+              <li><strong>Why this matters:</strong> Understanding the social media data explosion</li>
+              <li><strong>What is Text Mining:</strong> Deriving high-quality information from unstructured text</li>
+              <li><strong>The Pipeline:</strong> Data collection, pre-processing, analysis, visualization</li>
+              <li><strong>Code Demonstration:</strong> Practical implementation examples</li>
+              <li><strong>Real-World Applications:</strong> Industry use cases and impact</li>
+              <li><strong>Future Outlook:</strong> Challenges and emerging trends</li>
             </ul>
           </div>
           <div className="flex justify-center pt-4">
