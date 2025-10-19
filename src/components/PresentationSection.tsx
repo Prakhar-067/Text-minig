@@ -4,14 +4,26 @@ import { FileDown, Presentation } from "lucide-react";
 import { toast } from "sonner";
 
 export const PresentationSection = () => {
-  const handleDownload = () => {
-    const link = document.createElement('a');
-    link.href = '/text_mining_presentation.pptx';
-    link.download = 'Text_Mining_Presentation_Prakhar_Srivastava.pptx';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success("Presentation download started!");
+  const handleDownload = async () => {
+    try {
+      const response = await fetch('/text_mining_presentation.pptx');
+      if (!response.ok) {
+        throw new Error('File not found');
+      }
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Text_Mining_Presentation_Prakhar_Srivastava.pptx';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      toast.success("Presentation downloaded successfully!");
+    } catch (error) {
+      console.error('Download error:', error);
+      toast.error("Failed to download presentation. Please try again.");
+    }
   };
 
   return (
