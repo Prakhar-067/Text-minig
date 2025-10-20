@@ -29,10 +29,33 @@ export const SocialNetworkGraph = ({ analysis }: SocialNetworkGraphProps) => {
       y: height / 2 + (Math.random() - 0.5) * 100
     }));
 
-    const links = analysis.edges.map(edge => ({
-      source: edge.source,
-      target: edge.target
-    }));
+    // Detect bidirectional edges and add linknum for proper curve offset
+    const linkMap = new Map<string, number>();
+    const links = analysis.edges.map(edge => {
+      const key1 = `${edge.source}-${edge.target}`;
+      const key2 = `${edge.target}-${edge.source}`;
+      
+      // Check if reverse edge exists
+      const reverseExists = analysis.edges.some(
+        e => e.source === edge.target && e.target === edge.source
+      );
+      
+      // Assign linknum for curve offset
+      let linknum = 0;
+      if (reverseExists) {
+        if (!linkMap.has(key1) && !linkMap.has(key2)) {
+          linkMap.set(key1, 1);
+          linkMap.set(key2, -1);
+        }
+        linknum = linkMap.get(key1) || 0;
+      }
+      
+      return {
+        source: edge.source,
+        target: edge.target,
+        linknum: linknum
+      };
+    });
 
     // Create color scale based on sentiment
     const colorScale = d3.scaleLinear<string>()
@@ -133,15 +156,24 @@ export const SocialNetworkGraph = ({ analysis }: SocialNetworkGraphProps) => {
         const dy = d.target.y - d.source.y;
         const dr = Math.sqrt(dx * dx + dy * dy);
         
-        // Create curved path
-        const sweep = 1;
-        const xRotation = 0;
-        const largeArc = 0;
+        // If no bidirectional edge, use simple curve
+        if (d.linknum === 0) {
+          const curve = dr * 0.15;
+          return `M${d.source.x},${d.source.y}Q${(d.source.x + d.target.x) / 2},${(d.source.y + d.target.y) / 2 - curve} ${d.target.x},${d.target.y}`;
+        }
         
-        // Calculate curve
-        const curve = dr * 0.3;
+        // For bidirectional edges, create offset curves
+        const offsetDistance = 20; // Distance to offset the curve
         
-        return `M${d.source.x},${d.source.y}Q${(d.source.x + d.target.x) / 2},${(d.source.y + d.target.y) / 2 - curve} ${d.target.x},${d.target.y}`;
+        // Calculate perpendicular offset
+        const offsetX = -dy / dr * offsetDistance * d.linknum;
+        const offsetY = dx / dr * offsetDistance * d.linknum;
+        
+        // Calculate control point with offset
+        const controlX = (d.source.x + d.target.x) / 2 + offsetX;
+        const controlY = (d.source.y + d.target.y) / 2 + offsetY;
+        
+        return `M${d.source.x},${d.source.y}Q${controlX},${controlY} ${d.target.x},${d.target.y}`;
       });
 
       node.attr("transform", (d: any) => `translate(${d.x},${d.y})`);
