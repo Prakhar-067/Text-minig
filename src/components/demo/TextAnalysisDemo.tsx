@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Sparkles } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Sparkles, Info } from "lucide-react";
 import { toast } from "sonner";
 import { analyzeSocialNetwork, SocialNetworkAnalysis } from "@/lib/socialNetworkAnalysis";
 import { SocialNetworkResults } from "./SocialNetworkResults";
@@ -55,14 +56,37 @@ export const TextAnalysisDemo = () => {
             Social Network Text Mining Demo
           </CardTitle>
           <CardDescription>
-            Enter social media posts (user,post format) to analyze sentiment, mentions, and network connections
+            Enter social media posts to analyze sentiment, mentions, and network connections
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <Alert>
+            <Info className="h-4 w-4" />
+            <AlertTitle>Supported Data Formats</AlertTitle>
+            <AlertDescription className="space-y-2">
+              <p className="font-semibold">You can enter data in any of these formats:</p>
+              <div className="space-y-1 text-xs font-mono bg-muted/50 p-3 rounded">
+                <p><strong>1. CSV with headers (recommended):</strong></p>
+                <p className="pl-4">user,post</p>
+                <p className="pl-4">alice,"Hello @bob! This is great!"</p>
+                <p className="pl-4">bob,"Thanks @alice!"</p>
+                
+                <p className="pt-2"><strong>2. CSV without headers:</strong></p>
+                <p className="pl-4">alice,Hello @bob! This is great!</p>
+                <p className="pl-4">bob,Thanks @alice!</p>
+                
+                <p className="pt-2"><strong>3. Colon-separated:</strong></p>
+                <p className="pl-4">alice: Hello @bob! This is great!</p>
+                <p className="pl-4">bob: Thanks @alice!</p>
+              </div>
+              <p className="text-xs pt-2"><strong>Tips:</strong> Use @username for mentions. The system will automatically detect sentiment and build the network graph!</p>
+            </AlertDescription>
+          </Alert>
+          
           <div className="space-y-2">
             <label className="text-sm font-medium">Dataset Input</label>
             <Textarea
-              placeholder="Enter your dataset in CSV format:&#10;user,post&#10;alice,&quot;Hello @bob! This is great!&quot;&#10;bob,&quot;Thanks @alice!&quot;"
+              placeholder="Enter your dataset here (see formats above)..."
               value={text}
               onChange={(e) => setText(e.target.value)}
               rows={10}
