@@ -18,12 +18,15 @@ export const SocialNetworkGraph = ({ analysis }: SocialNetworkGraphProps) => {
 
     const width = svgRef.current.clientWidth;
     const height = 500;
+    const margin = 50;
 
-    // Create node and link data
+    // Create node and link data with proper initialization
     const nodes = analysis.nodes.map(node => ({
       id: node.id,
       sentiment: node.sentiment,
-      degree: node.degree
+      degree: node.degree,
+      x: width / 2 + (Math.random() - 0.5) * 100,
+      y: height / 2 + (Math.random() - 0.5) * 100
     }));
 
     const links = analysis.edges.map(edge => ({
@@ -36,73 +39,109 @@ export const SocialNetworkGraph = ({ analysis }: SocialNetworkGraphProps) => {
       .domain([-1, 0, 1])
       .range(["#ef4444", "#94a3b8", "#22c55e"]);
 
-    // Create simulation
+    // Create simulation with better forces
     const simulation = d3.forceSimulation(nodes as any)
-      .force("link", d3.forceLink(links).id((d: any) => d.id).distance(100))
-      .force("charge", d3.forceManyBody().strength(-300))
+      .force("link", d3.forceLink(links).id((d: any) => d.id).distance(120).strength(0.5))
+      .force("charge", d3.forceManyBody().strength(-400))
       .force("center", d3.forceCenter(width / 2, height / 2))
-      .force("collision", d3.forceCollide().radius(40));
+      .force("collision", d3.forceCollide().radius(45))
+      .force("x", d3.forceX(width / 2).strength(0.1))
+      .force("y", d3.forceY(height / 2).strength(0.1));
 
-    // Create arrow markers
+    // Create arrow markers with better visibility
     svg.append("defs").selectAll("marker")
       .data(["arrow"])
       .join("marker")
       .attr("id", "arrow")
       .attr("viewBox", "0 -5 10 10")
-      .attr("refX", 25)
+      .attr("refX", 30)
       .attr("refY", 0)
-      .attr("markerWidth", 6)
-      .attr("markerHeight", 6)
+      .attr("markerWidth", 8)
+      .attr("markerHeight", 8)
       .attr("orient", "auto")
       .append("path")
       .attr("d", "M0,-5L10,0L0,5")
-      .attr("fill", "#94a3b8");
+      .attr("fill", "#64748b");
 
-    // Create links
+    // Create links with curved paths
     const link = svg.append("g")
       .selectAll("path")
       .data(links)
       .join("path")
-      .attr("stroke", "#94a3b8")
-      .attr("stroke-width", 2)
+      .attr("stroke", "#64748b")
+      .attr("stroke-width", 2.5)
       .attr("fill", "none")
       .attr("marker-end", "url(#arrow)")
-      .attr("opacity", 0.6);
+      .attr("opacity", 0.7);
 
     // Create node groups
     const node = svg.append("g")
       .selectAll("g")
       .data(nodes)
       .join("g")
+      .style("cursor", "grab")
       .call(d3.drag<any, any>()
         .on("start", dragstarted)
         .on("drag", dragged)
         .on("end", dragended));
 
-    // Add circles to nodes
+    // Add circles to nodes with proper sizing
     node.append("circle")
-      .attr("r", (d: any) => Math.max(20, 15 + d.degree * 3))
+      .attr("r", (d: any) => Math.max(25, 20 + d.degree * 4))
       .attr("fill", (d: any) => colorScale(d.sentiment))
-      .attr("stroke", "#fff")
-      .attr("stroke-width", 2);
+      .attr("stroke", "#ffffff")
+      .attr("stroke-width", 3)
+      .style("filter", "drop-shadow(0px 2px 4px rgba(0,0,0,0.2))");
 
-    // Add labels to nodes
+    // Add labels with better visibility
     node.append("text")
       .text((d: any) => d.id)
       .attr("text-anchor", "middle")
-      .attr("dy", "0.3em")
-      .attr("font-size", "12px")
-      .attr("font-weight", "bold")
-      .attr("fill", "#000")
+      .attr("dy", "0.35em")
+      .attr("font-size", "13px")
+      .attr("font-weight", "600")
+      .attr("fill", "#1e293b")
+      .attr("stroke", "#ffffff")
+      .attr("stroke-width", 3)
+      .attr("paint-order", "stroke")
       .attr("pointer-events", "none");
 
-    // Update positions on tick
+    // Add hover effects
+    node.on("mouseenter", function() {
+      d3.select(this).select("circle")
+        .transition()
+        .duration(200)
+        .attr("stroke-width", 5);
+    }).on("mouseleave", function() {
+      d3.select(this).select("circle")
+        .transition()
+        .duration(200)
+        .attr("stroke-width", 3);
+    });
+
+    // Update positions on tick with boundary constraints
     simulation.on("tick", () => {
+      // Constrain nodes to viewport
+      nodes.forEach((d: any) => {
+        d.x = Math.max(margin, Math.min(width - margin, d.x));
+        d.y = Math.max(margin, Math.min(height - margin, d.y));
+      });
+
+      // Update link positions with curved paths
       link.attr("d", (d: any) => {
         const dx = d.target.x - d.source.x;
         const dy = d.target.y - d.source.y;
-        const dr = Math.sqrt(dx * dx + dy * dy) * 2;
-        return `M${d.source.x},${d.source.y}A${dr},${dr} 0 0,1 ${d.target.x},${d.target.y}`;
+        const dr = Math.sqrt(dx * dx + dy * dy);
+        
+        // Create curved path
+        const sweep = 1;
+        const xRotation = 0;
+        const largeArc = 0;
+        
+        // Calculate curve
+        const curve = dr * 0.3;
+        
+        return `M${d.source.x},${d.source.y}Q${(d.source.x + d.target.x) / 2},${(d.source.y + d.target.y) / 2 - curve} ${d.target.x},${d.target.y}`;
       });
 
       node.attr("transform", (d: any) => `translate(${d.x},${d.y})`);
@@ -113,18 +152,25 @@ export const SocialNetworkGraph = ({ analysis }: SocialNetworkGraphProps) => {
       if (!event.active) simulation.alphaTarget(0.3).restart();
       event.subject.fx = event.subject.x;
       event.subject.fy = event.subject.y;
+      d3.select(event.sourceEvent.target.parentNode)
+        .style("cursor", "grabbing");
     }
 
     function dragged(event: any) {
-      event.subject.fx = event.x;
-      event.subject.fy = event.y;
+      event.subject.fx = Math.max(margin, Math.min(width - margin, event.x));
+      event.subject.fy = Math.max(margin, Math.min(height - margin, event.y));
     }
 
     function dragended(event: any) {
       if (!event.active) simulation.alphaTarget(0);
       event.subject.fx = null;
       event.subject.fy = null;
+      d3.select(event.sourceEvent.target.parentNode)
+        .style("cursor", "grab");
     }
+
+    // Run simulation for a bit to stabilize
+    simulation.tick(100);
 
     return () => {
       simulation.stop();
