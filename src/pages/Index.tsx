@@ -16,6 +16,8 @@ const Index = () => {
             <div className="space-y-1 text-muted-foreground">
               <p className="text-lg font-medium">Prakhar Srivastava</p>
               <p className="text-sm">Roll No: 205124067</p>
+              <p className="text-lg font-medium">Prasad Sahil</p>
+              <p className="text-sm">Roll No: 205124069</p>
             </div>
           </div>
         </div>
